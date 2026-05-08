@@ -1,0 +1,24 @@
+cat <<EOF > .gitignore
+# Solana & Anchor
+.anchor/
+target/
+test-ledger/
+**/*.rs.bk
+.surfpool/
+
+# Python & Data Science
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Node & Dependencies
+node_modules/
+.yarn/
+yarn-error.log
+
+# Seguridad y OS
+**/*.json
+.DS_Store
+.env
+EOF
