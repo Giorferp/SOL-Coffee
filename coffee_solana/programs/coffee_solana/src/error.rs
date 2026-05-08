@@ -2,6 +2,14 @@ use anchor_lang::prelude::*;
 
 #[error_code]
 pub enum ErrorCode {
-    #[msg("Custom error message")]
-    CustomError,
+    #[msg("Shop name exceeds the configured UTF-8 byte limit.")]
+    NameTooLong,
+    #[msg("Shop name must not be empty.")]
+    NameEmpty,
+    #[msg("Star rating must be between 1 and 5.")]
+    RatingOutOfRange,
+    #[msg("Reported price must be greater than zero.")]
+    InvalidPrice,
+    #[msg("Reviewer location is too far from the registered shop coordinates.")]
+    TooFarFromShop,
 }
