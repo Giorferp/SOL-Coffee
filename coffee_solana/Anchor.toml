@@ -6,11 +6,11 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-coffee_solana = "88ZbWoPYUnEqp5eZjebpT67DTRqh2gtdtfQvJRDHkxVu"
+coffee_solana = "BuVKg3vpXqEPWZYhyME26rzZn7T2wHpgdaYe4kmML3Ht"
 
 [provider]
-cluster = "localnet"
-wallet = "~/.config/solana/id.json"
+cluster = "devnet"
+wallet = "/home/giova/.config/solana/id.json"
 
 [scripts]
 test = "cargo test"

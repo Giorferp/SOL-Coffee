@@ -1,24 +1,29 @@
-cat <<EOF > .gitignore
-# Solana & Anchor
+# --- Seguridad (Keys & Env) ---
+**/*-keypair.json
+id.json
+.env
+
+# --- Solana & Anchor ---
 .anchor/
 target/
 test-ledger/
 **/*.rs.bk
-.surfpool/
 
-# Python & Data Science
+# --- Python ---
 venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.python-version
 
-# Node & Dependencies
+# --- Node / Frontend ---
 node_modules/
-.yarn/
 yarn-error.log
+dist/
+build/
 
-# Seguridad y OS
-**/*.json
+# --- Archivos de sistema & IDE ---
 .DS_Store
-.env
-EOF
+.vscode/
+.idea/
+*.swp

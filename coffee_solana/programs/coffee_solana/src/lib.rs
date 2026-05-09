@@ -48,7 +48,7 @@ pub struct AddReview<'info> {
     pub system_program: Program<'info, System>,
 }
 
-declare_id!("88ZbWoPYUnEqp5eZjebpT67DTRqh2gtdtfQvJRDHkxVu");
+declare_id!("BuVKg3vpXqEPWZYhyME26rzZn7T2wHpgdaYe4kmML3Ht");
 
 // `InitializeShop` / `AddReview` stay in this file (crate root): Anchor's `#[program]` macro
 // resolves generated `__client_accounts_*` helpers reliably only for root-level account structs

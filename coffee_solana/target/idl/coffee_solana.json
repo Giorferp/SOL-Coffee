@@ -1,0 +1,377 @@
+{
+  "address": "BuVKg3vpXqEPWZYhyME26rzZn7T2wHpgdaYe4kmML3Ht",
+  "metadata": {
+    "name": "coffee_program",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "add_review",
+      "discriminator": [
+        0,
+        87,
+        29,
+        155,
+        61,
+        216,
+        35,
+        190
+      ],
+      "accounts": [
+        {
+          "name": "reviewer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coffee_shop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coffee_shop.name",
+                "account": "CoffeeShop"
+              }
+            ]
+          }
+        },
+        {
+          "name": "invoice_marker",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  118,
+                  111,
+                  105,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "invoice_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "invoice_id",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "price",
+          "type": "u64"
+        },
+        {
+          "name": "rating",
+          "type": "u8"
+        },
+        {
+          "name": "user_lat",
+          "type": "i64"
+        },
+        {
+          "name": "user_long",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "initialize_shop",
+      "discriminator": [
+        76,
+        158,
+        246,
+        22,
+        47,
+        236,
+        107,
+        186
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coffee_shop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "name"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lat",
+          "type": "i64"
+        },
+        {
+          "name": "long",
+          "type": "i64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "CoffeeShop",
+      "discriminator": [
+        228,
+        51,
+        18,
+        88,
+        68,
+        54,
+        181,
+        196
+      ]
+    },
+    {
+      "name": "InvoiceMarker",
+      "discriminator": [
+        65,
+        164,
+        15,
+        78,
+        139,
+        180,
+        216,
+        76
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NameTooLong",
+      "msg": "Shop name exceeds the configured UTF-8 byte limit."
+    },
+    {
+      "code": 6001,
+      "name": "NameEmpty",
+      "msg": "Shop name must not be empty."
+    },
+    {
+      "code": 6002,
+      "name": "RatingOutOfRange",
+      "msg": "Star rating must be between 1 and 5."
+    },
+    {
+      "code": 6003,
+      "name": "InvalidPrice",
+      "msg": "Reported price must be greater than zero."
+    },
+    {
+      "code": 6004,
+      "name": "TooFarFromShop",
+      "msg": "Reviewer location is too far from the registered shop coordinates."
+    }
+  ],
+  "types": [
+    {
+      "name": "CoffeeShop",
+      "docs": [
+        "On-chain profile for a coffee shop at UCV.",
+        "",
+        "**PDA seeds:** `[b\"shop\", name.as_bytes()]`",
+        "- `name` is UTF-8; keep it short (see `MAX_SHOP_NAME_LEN`) so PDAs stay predictable for clients."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "lat",
+            "docs": [
+              "Latitude in micro-degrees (1e-6 degrees)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "long",
+            "docs": [
+              "Longitude in micro-degrees (1e-6 degrees)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "average_price",
+            "docs": [
+              "Price track: exponential moving average with effective window `MA_WINDOW`."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "total_reviews",
+            "type": "u64"
+          },
+          {
+            "name": "weighted_rating",
+            "docs": [
+              "Bayesian-smoothed mean rating in micro-stars (`RATING_FP` == 1.0 star)."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InvoiceMarker",
+      "docs": [
+        "Marks a fiscal invoice / receipt ID as consumed so it cannot mint duplicate reviews.",
+        "",
+        "**PDA seeds:** `[b\"invoice\", invoice_id]` where `invoice_id` is a fixed 32-byte identifier",
+        "(hash the real-world invoice number client-side if needed)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "shop",
+            "type": "pubkey"
+          },
+          {
+            "name": "invoice_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "BAYESIAN_PRIOR_COUNT",
+      "docs": [
+        "Virtual prior review count for Bayesian smoothing (higher = slower to move from prior)."
+      ],
+      "type": "u64",
+      "value": "8"
+    },
+    {
+      "name": "BAYESIAN_PRIOR_MEAN_MICRO",
+      "docs": [
+        "Prior mean rating in micro-stars (3.0)."
+      ],
+      "type": "u64",
+      "value": "3000000"
+    },
+    {
+      "name": "GEO_SCALE",
+      "docs": [
+        "Latitude/longitude scaling factor: micro-degrees (1e-6 degrees)."
+      ],
+      "type": "i64",
+      "value": "1000000"
+    },
+    {
+      "name": "INVOICE_SEED",
+      "type": "bytes",
+      "value": "[105, 110, 118, 111, 105, 99, 101]"
+    },
+    {
+      "name": "MAX_REVIEW_DISTANCE_M",
+      "docs": [
+        "Max allowed review distance to the shop, in meters."
+      ],
+      "type": "i64",
+      "value": "250"
+    },
+    {
+      "name": "MA_WINDOW",
+      "docs": [
+        "Window size for the simple moving-average update."
+      ],
+      "type": "u32",
+      "value": "20"
+    },
+    {
+      "name": "METERS_PER_DEG_LAT",
+      "docs": [
+        "~Meters per degree of latitude (WGS84, mid-latitude approximation for anti-fraud bound)."
+      ],
+      "type": "i64",
+      "value": "111320"
+    },
+    {
+      "name": "RATING_FP",
+      "docs": [
+        "Fixed-point scale for star ratings (1.0 == 1_000_000)."
+      ],
+      "type": "u64",
+      "value": "1000000"
+    },
+    {
+      "name": "SHOP_SEED",
+      "type": "bytes",
+      "value": "[115, 104, 111, 112]"
+    }
+  ]
+}
