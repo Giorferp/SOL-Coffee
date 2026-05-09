@@ -25,7 +25,7 @@ pub struct CoffeeShop {
 
 /// Marks a fiscal invoice / receipt ID as consumed so it cannot mint duplicate reviews.
 ///
-/// **PDA seeds:** `[b"invoice", invoice_id]` where `invoice_id` is a fixed 32-byte identifier
+/// **PDA seeds:** `[b"invoice", coffee_shop_key, invoice_id]` where `invoice_id` is a fixed 32-byte identifier
 /// (hash the real-world invoice number client-side if needed).
 #[account]
 #[derive(InitSpace)]
@@ -33,4 +33,5 @@ pub struct InvoiceMarker {
     pub bump: u8,
     pub shop: Pubkey,
     pub invoice_id: [u8; 32],
+    pub timestamp: i64,
 }

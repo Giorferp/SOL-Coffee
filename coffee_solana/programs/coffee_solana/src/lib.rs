@@ -41,10 +41,13 @@ pub struct AddReview<'info> {
         init,
         payer = reviewer,
         space = 8 + InvoiceMarker::INIT_SPACE,
-        seeds = [INVOICE_SEED, invoice_id.as_ref()],
+        seeds = [INVOICE_SEED, coffee_shop.key().as_ref(), invoice_id.as_ref()],
         bump
     )]
     pub invoice_marker: Account<'info, InvoiceMarker>,
+    /// CHECK: Sysvar instructions for Ed25519 introspection
+    #[account(address = pubkey!("Sysvar1nstructions1111111111111111111111111"))]
+    pub instruction_sysvar: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
 
@@ -72,12 +75,14 @@ pub mod coffee_program {
         rating: u8,
         user_lat: i64,
         user_long: i64,
+        timestamp: i64,
     ) -> Result<()> {
         let shop_key = ctx.accounts.coffee_shop.key();
         let bump = ctx.bumps.invoice_marker;
         logic::add_review(
             &mut ctx.accounts.coffee_shop,
             &mut ctx.accounts.invoice_marker,
+            &ctx.accounts.instruction_sysvar,
             bump,
             shop_key,
             invoice_id,
@@ -85,6 +90,7 @@ pub mod coffee_program {
             rating,
             user_lat,
             user_long,
+            timestamp,
         )
     }
 }
