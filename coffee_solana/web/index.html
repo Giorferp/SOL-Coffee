@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Coffee Index UCV — Rankings descentralizados de cafeterías universitarias en Solana Devnet">
+  <title>☕ Coffee Index UCV — Solana Devnet</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+</head>
+<body>
+  <canvas id="particles-canvas"></canvas>
+
+  <div class="app-wrapper">
+    <!-- HEADER -->
+    <header class="header">
+      <h1>☕ Coffee Index UCV</h1>
+      <p class="subtitle">Decentralized Coffee Rankings on Solana Devnet</p>
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        <span>LIVE ON DEVNET</span>
+      </div>
+    </header>
+
+    <!-- NETWORK BAR -->
+    <div class="network-bar">
+      <div>
+        <span class="label">Network: </span>
+        <span class="value">Solana Devnet</span>
+      </div>
+      <div>
+        <span class="label">Program: </span>
+        <span class="value">BuVKg3v...ML3Ht</span>
+      </div>
+      <div class="status" id="network-status">
+        <span class="live-dot"></span> Connecting...
+      </div>
+    </div>
+
+    <!-- REFRESH BAR -->
+    <div class="refresh-bar">
+      <span>Auto-refresh in</span>
+      <span class="countdown" id="countdown">30s</span>
+    </div>
+
+    <!-- AGGREGATE STATS -->
+    <section class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" id="total-reviews">—</div>
+        <div class="stat-label">Reseñas On-Chain</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="avg-price-campus">—</div>
+        <div class="stat-label">Precio Promedio Campus</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="top-shop">—</div>
+        <div class="stat-label">Top Rated</div>
+      </div>
+    </section>
+
+    <!-- SHOP CARDS -->
+    <section class="shops-grid" id="shops-grid">
+      <!-- Populated by JS -->
+    </section>
+
+    <!-- ADD REVIEW PANEL -->
+    <section class="review-panel">
+      <button class="review-toggle" id="review-toggle">
+        ✍️ Agregar Reseña
+        <span class="chevron">▼</span>
+      </button>
+      <div class="review-body" id="review-body">
+        <div class="form-group">
+          <label for="shop-select">Cafetería</label>
+          <select id="shop-select"></select>
+        </div>
+        <div class="form-group">
+          <label for="price-input">Precio (USD)</label>
+          <input type="number" id="price-input" placeholder="2.50" step="0.01" min="0.01" max="50">
+        </div>
+        <div class="form-group">
+          <label>Rating</label>
+          <div class="star-selector">
+            <span data-value="1">★</span>
+            <span data-value="2">★</span>
+            <span data-value="3">★</span>
+            <span data-value="4">★</span>
+            <span data-value="5">★</span>
+          </div>
+        </div>
+        <button class="btn-wallet" id="btn-connect-wallet">
+          👻 Conectar Phantom Wallet
+        </button>
+        <p class="wallet-msg">Conecta tu wallet Solana para enviar reseñas on-chain con verificación Ed25519</p>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      Powered by Solana Devnet • Built with ☕ &amp; Rust • UCV 2026
+    </footer>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+      <button class="close-btn" onclick="closeModal()">✕</button>
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
