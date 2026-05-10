@@ -22,6 +22,11 @@ yarn-error.log
 dist/
 build/
 
+# --- Bundles & Archives ---
+*.tar.gz
+*.bundle
+consolidate_and_push.sh
+
 # --- Archivos de sistema & IDE ---
 .DS_Store
 .vscode/
