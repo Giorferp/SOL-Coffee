@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☕ Coffee Index UCV — Solana Devnet</title>
+    <style>
+        /* CSS INTEGRADO */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        :root {
+            --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-card: rgba(20, 20, 30, 0.7);
+            --amber: #d4a017; --amber-light: #f0c040; --coffee: #8b4513; --text-primary: #e8e4df;
+            --green: #34d399; --card-radius: 16px;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); margin: 0; overflow-x: hidden; }
+        .app-wrapper { max-width: 1200px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 1; }
+        #particles-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .header { text-align: center; margin-bottom: 40px; }
+        h1 { font-size: 3rem; background: linear-gradient(135deg, var(--amber-light), var(--amber)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }
+        .network-bar { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; display: flex; justify-content: space-between; font-size: 0.8rem; backdrop-filter: blur(10px); margin-bottom: 20px; }
+        .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+        .stat-card { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.05); border-radius: var(--card-radius); padding: 25px; text-align: center; backdrop-filter: blur(10px); }
+        .stat-value { font-size: 2rem; font-weight: 800; color: var(--amber-light); }
+        .shops-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; }
+        .shop-card { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--card-radius); padding: 25px; backdrop-filter: blur(10px); transition: 0.3s; }
+        .shop-card:hover { transform: translateY(-5px); border-color: var(--amber); }
+        .metric-value { font-size: 1.5rem; font-weight: 700; color: var(--green); }
+        .btn-wallet { width: 100%; padding: 15px; background: linear-gradient(135deg, #ab47bc, #7c4dff); color: white; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 20px; }
+        .live-dot { width: 10px; height: 10px; background: var(--green); border-radius: 50%; display: inline-block; margin-right: 5px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+    <div class="app-wrapper">
+        <div class="header">
+            <h1>☕ Coffee Index UCV</h1>
+            <p style="color: #9a9490;">Decentralized Rankings on Solana Devnet</p>
+        </div>
+
+        <div class="network-bar">
+            <span>Network: <b>Devnet</b></span>
+            <span>Program: <code style="color: var(--amber);">BuVKg3v...ML3Ht</code></span>
+            <span id="network-status"><span class="live-dot"></span> Connected</span>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card"><div class="stat-value" id="total-reviews">135</div><div>Reseñas</div></div>
+            <div class="stat-card"><div class="stat-value" id="avg-price-campus">$3.10</div><div>Promedio Campus</div></div>
+            <div class="stat-card"><div class="stat-value" id="top-shop">FACES</div><div>Top Rated</div></div>
+        </div>
+
+        <div class="shops-grid" id="shops-grid"></div>
+
+        <button class="btn-wallet" id="connect-btn">👻 Conectar Phantom Wallet</button>
+        <p id="wallet-msg" style="text-align: center; font-size: 0.8rem; color: #5a5550; margin-top: 10px;">
+            Conecta tu wallet para validar reseñas on-chain
+        </p>
+    </div>
+
+    <script>
+        // JS INTEGRADO
+        const PROGRAM_ID = 'BuVKg3vpXqEPWZYhyME26rzZn7T2wHpgdaYe4kmML3Ht';
+        const RPC_URL = 'https://api.devnet.solana.com';
+
+        async function rpcCall(method, params) {
+            const res = await fetch(RPC_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+            });
+            return (await res.json()).result;
+        }
+
+        function parseShop(data) {
+            try {
+                const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+                const nameLen = view.getUint32(9, true);
+                const name = new TextDecoder().decode(data.slice(13, 13 + nameLen));
+                const off = 13 + nameLen + 16; // Skip lat/lng
+                const price = Number(view.getBigUint64(off, true));
+                const reviews = Number(view.getBigUint64(off + 8, true));
+                const rating = Number(view.getBigUint64(off + 16, true)) / 1_000_000;
+                return { name, price, reviews, rating };
+            } catch(e) { return null; }
+        }
+
+        async function init() {
+            const accounts = await rpcCall('getProgramAccounts', [PROGRAM_ID, { encoding: 'base64' }]);
+            const shops = accounts.map(a => {
+                const data = Uint8Array.from(atob(a.account.data[0]), c => c.charCodeAt(0));
+                return parseShop(data);
+            }).filter(s => s && s.name);
+
+            const grid = document.getElementById('shops-grid');
+            grid.innerHTML = shops.sort((a,b) => b.rating - a.rating).map(s => `
+                <div class="shop-card">
+                    <h3>${s.name}</h3>
+                    <div style="display:flex; justify-content:space-between; margin-top:15px;">
+                        <div><small>PRECIO</small><div class="metric-value">$${(s.price/100).toFixed(2)}</div></div>
+                        <div><small>RATING</small><div class="metric-value" style="color:var(--amber)">${s.rating.toFixed(1)}★</div></div>
+                        <div><small>RESEÑAS</small><div class="metric-value" style="color:white">${s.reviews}</div></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Partículas simples
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
+        const pts = Array(30).fill(0).map(() => ({ x: Math.random()*w, y: Math.random()*h, r: Math.random()*3, vy: Math.random()*0.5+0.2 }));
+        function anim() {
+            ctx.clearRect(0,0,w,h); ctx.fillStyle = 'rgba(212,160,23,0.1)';
+            pts.forEach(p => { p.y += p.vy; if(p.y > h) p.y = -10; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); });
+            requestAnimationFrame(anim);
+        }
+        
+        document.getElementById('connect-btn').onclick = async () => {
+            const provider = window.phantom?.solana || window.solana;
+            if (provider) {
+                const resp = await provider.connect();
+                document.getElementById('connect-btn').innerText = `Conectado: ${resp.publicKey.toString().slice(0,6)}...`;
+            } else { alert("Instala Phantom Wallet"); }
+        };
+
+        init(); anim();
+    </script>
+</body>
+</html>
