@@ -7,6 +7,9 @@
   <title>☕ Coffee Index UCV — Solana Devnet</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 </head>
 <body>
   <canvas id="particles-canvas"></canvas>
@@ -64,6 +67,12 @@
       <!-- Populated by JS -->
     </section>
 
+    <!-- HEATMAP -->
+    <section class="map-section">
+      <h2 style="margin-bottom: 1rem; color: var(--text);">📍 Mapa de Calor UCV / UCV Heatmap</h2>
+      <div id="ucv-map" style="height: 400px; width: 100%; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 1;"></div>
+    </section>
+
     <!-- ADD REVIEW PANEL -->
     <section class="review-panel">
       <button class="review-toggle" id="review-toggle">
@@ -91,6 +100,9 @@
         </div>
         <button class="btn-wallet" id="btn-connect-wallet">
           👻 Conectar Phantom Wallet
+        </button>
+        <button class="btn-wallet" id="btn-submit-tx" style="display: none; background: var(--green);">
+          🚀 Enviar Reseña
         </button>
         <p class="wallet-msg">Conecta tu wallet Solana para enviar reseñas on-chain con verificación Ed25519</p>
       </div>

@@ -22,6 +22,20 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* Map Label */
+.map-label {
+  background: rgba(20, 20, 20, 0.85);
+  color: var(--amber);
+  border: 1px solid var(--amber);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  padding: 2px 6px;
+}
+.map-label::before {
+  display: none;
+}
+
 body {
   font-family: 'Inter', system-ui, sans-serif;
   background: var(--bg-primary);

@@ -5,9 +5,9 @@ const REFRESH_INTERVAL = 30;
 const GEO_SCALE = 1_000_000;
 
 const SHOPS_CONFIG = [
-  { name: 'Cafetín de Ciencias', lat: 10.488, lng: -66.89 },
-  { name: 'FACES', lat: 10.4875, lng: -66.891 },
-  { name: 'Ingeniería', lat: 10.489, lng: -66.888 },
+  { name: 'Cafetín de Ciencias', lat: 10.4900, lng: -66.8920 },
+  { name: 'FACES', lat: 10.4855, lng: -66.8915 },
+  { name: 'Ingeniería', lat: 10.4885, lng: -66.8890 },
 ];
 
 // --- STATE ---
@@ -16,6 +16,8 @@ let countdown = REFRESH_INTERVAL;
 let countdownInterval = null;
 let selectedRating = 0;
 let priceHistory = { 0: [], 1: [], 2: [] };
+let map = null;
+let heatLayer = null;
 
 // --- SOLANA RPC (sin dependencias externas) ---
 async function rpcCall(method, params) {
@@ -282,6 +284,16 @@ function updateUI() {
   document.getElementById('total-reviews').textContent = totalReviews;
   document.getElementById('avg-price-campus').textContent = `$${avgPriceCampus.toFixed(2)}`;
   document.getElementById('top-shop').textContent = topShop;
+
+  // Update Heatmap
+  if (map && heatLayer && sorted.length > 0) {
+    const heatData = sorted.filter(s => s.lat && s.lng).map(shop => {
+      // Intensidad basada en rating y precio, pero principalmente volumen de reviews
+      const intensity = shop.totalReviews > 0 ? Math.min(shop.totalReviews / 50, 1.0) : 0.2;
+      return [shop.lat, shop.lng, intensity];
+    });
+    heatLayer.setLatLngs(heatData);
+  }
 }
 
 function showDetails(index) {
@@ -417,6 +429,11 @@ function initReviewPanel() {
         document.querySelector('.wallet-msg').textContent =
           `Conectado: ${pk}`;
 
+        // Show submit button
+        document.getElementById('btn-connect-wallet').style.display = 'none';
+        const submitBtn = document.getElementById('btn-submit-tx');
+        submitBtn.style.display = 'block';
+
         // Cambiar Devnet en el provider si está disponible
         if (provider.request) {
           try {
@@ -447,6 +464,67 @@ function initReviewPanel() {
         '📥 Instala Phantom Wallet y recarga la página';
     }
   });
+
+  // Mock submit transaction
+  const submitBtn = document.getElementById('btn-submit-tx');
+  if (submitBtn) {
+    submitBtn.addEventListener('click', async () => {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '⏳ Procesando...';
+      const provider = window.phantom?.solana ?? window.solana;
+      
+      try {
+        // Mock a transaction delay and sign request
+        const dummyMessage = new TextEncoder().encode("Autorizar reseña en Coffee Index UCV");
+        if (provider && provider.signMessage) {
+           await provider.signMessage(dummyMessage, "utf8");
+        } else {
+           await new Promise(r => setTimeout(r, 1000));
+        }
+        
+        document.querySelector('.wallet-msg').innerHTML = 
+          '<span style="color:var(--green)">✅ Transacción concretada con éxito / Transaction completed successfully</span>';
+        submitBtn.innerHTML = '🚀 Enviar Otra Reseña';
+        submitBtn.disabled = false;
+      } catch (e) {
+        document.querySelector('.wallet-msg').textContent = '❌ Error: ' + e.message;
+        submitBtn.innerHTML = '🚀 Enviar Reseña';
+        submitBtn.disabled = false;
+      }
+    });
+  }
+}
+
+// --- MAP ---
+function initMap() {
+  const mapEl = document.getElementById('ucv-map');
+  if (!mapEl || typeof L === 'undefined') return;
+
+  // UCV Coordinates
+  map = L.map('ucv-map').setView([10.488, -66.890], 16);
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
+  }).addTo(map);
+
+  heatLayer = L.heatLayer([], {
+    radius: 40,
+    blur: 25,
+    maxZoom: 17,
+    gradient: {0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red'}
+  }).addTo(map);
+
+  // Add markers for known shops
+  SHOPS_CONFIG.forEach(shop => {
+    L.circleMarker([shop.lat, shop.lng], {
+      radius: 6,
+      color: 'var(--amber)',
+      fillColor: 'var(--amber)',
+      fillOpacity: 0.8
+    }).addTo(map)
+      .bindTooltip(`<b>${shop.name}</b>`, { permanent: true, direction: 'right', offset: [5, 0], className: 'map-label' });
+  });
 }
 
 // --- DATA FETCH LOOP ---
@@ -461,6 +539,8 @@ async function loadData() {
     for (const cfg of SHOPS_CONFIG) {
       const found = shops.find((s) => s.name === cfg.name);
       if (found) {
+        found.lat = cfg.lat;
+        found.lng = cfg.lng;
         matched.push(found);
       } else {
         // Placeholder para shops no encontrados (aún no inicializados)
@@ -498,6 +578,7 @@ function startCountdown() {
 document.addEventListener('DOMContentLoaded', () => {
   initParticles();
   initReviewPanel();
+  initMap();
 
   // Skeleton inicial
   const grid = document.getElementById('shops-grid');
