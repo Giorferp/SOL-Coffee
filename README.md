@@ -1,5 +1,8 @@
 # ☕ Coffee Index UCV — Solana Devnet
 
+Dev3pack Project Leaderboard:
+https://hack.dev3pack.xyz/leaderboard
+
 🌍 **[Live App: sol-coffee1.vercel.app](https://sol-coffee1.vercel.app/)**
 🔗 **Solana Devnet Program ID**: `BuVKg3vpXqEPWZYhyME26rzZn7T2wHpgdaYe4kmML3Ht`
 
